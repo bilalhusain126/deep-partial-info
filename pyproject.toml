@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-partial-info"
+version = "0.1.0"
+description = "Stochastic control with latent factors by a learned filter and deep Picard iteration"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Bilal Saleh Husain"},
+    {name = "Sebastian Jaimungal"},
+]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "dim-fbsde @ git+https://github.com/bilalhusain126/dim-fbsde.git@5060c5a2d6ccad6c2bf39a9d0aee5fac894fbdb6",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter"]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/bilalhusain126/deep-partial-info"
+Repository = "https://github.com/bilalhusain126/deep-partial-info"
+
+[tool.setuptools.packages.find]
+where = ["src"]
