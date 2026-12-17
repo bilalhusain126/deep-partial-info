@@ -1,38 +1,48 @@
 # deep-partial-info
 
-PyTorch code of the paper "Learning to Filter and Control: A Deep FBSDE Approach to Partial
-Information" (Husain and Jaimungal, 2026).
+Deep learning for stochastic control with a latent factor, from the paper **Learning to Filter and
+Control: A Deep FBSDE Approach to Partial Information** (Husain and Jaimungal, 2026).
 
-The code solves stochastic control problems in which the dynamics depend on a latent factor that the
-agent does not observe. A recurrent neural network learns the filter of the factor from simulated
-paths. Deep Picard iteration then solves the forward-backward stochastic differential equation
-(FBSDE) that characterizes the optimal control, with the learned filter in place of the exact one.
-The method is in Section 2 of the paper. The FBSDE solvers come from
-[dim-fbsde](https://github.com/bilalhusain126/dim-fbsde).
+The method has two stages, described in Section 2 of the paper:
+
+1. A recurrent neural network learns the filter from simulated paths.
+2. Deep Picard iteration solves the FBSDE that characterizes the optimal control, with the learned
+   filter in place of the exact one.
+
+The FBSDE solvers come from [dim-fbsde](https://github.com/bilalhusain126/dim-fbsde), the code of the
+deep Picard iteration in the thesis [Deep Learning for High-Dimensional Forward-Backward Stochastic
+Differential Equations](https://utoronto.scholaris.ca/items/15db450b-5204-4a59-8305-98f5e58e04da)
+(Husain, University of Toronto, 2025).
 
 ## Setting
 
-The latent factor is $A_t \in \mathbb{R}^d$. The agent observes $F_t \in \mathbb{R}^d$, with
+The latent factor $A_t \in \mathbb{R}^d$ is not observed. The agent observes $F_t \in \mathbb{R}^d$,
+with
 
 $$
 dF_t = A_t \, dt + \eta_t \, dW_t ,
 $$
 
-where $W$ is a Brownian motion and $\eta_t$ is invertible. With the filter
-$\widehat{A}_t = \mathbb{E}[A_t \mid F_s, s \le t]$ and the innovation process
-$d\widehat{W}_t = \eta_t^{-1} (dF_t - \widehat{A}_t \, dt)$, the optimal control is characterized by an
-FBSDE of the form
+where $W$ is a Brownian motion and $\eta_t$ is invertible. The filter is
+$\widehat{A}_t = \mathbb{E}[A_t \mid F_s, s \le t]$, and the innovation process is
 
 $$
-\begin{aligned}
-dX_t &= \mu(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt + \sigma(t, X_t, \widehat{A}_t, Y_t, Z_t) \, d\widehat{W}_t , \\
--dY_t &= f(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt - Z_t \, d\widehat{W}_t , \qquad Y_T = \Phi(X_T, \widehat{A}_T) ,
-\end{aligned}
+d\widehat{W}_t = \eta_t^{-1} \big( dF_t - \widehat{A}_t \, dt \big) .
 $$
 
-where $X$ is a controlled state. The system is coupled if the forward equation depends on $Y$ or $Z$.
-As in the paper, the control affects neither $A$ nor $F$, so the filter is learned first, and the
-optimal control depends on $A$ only through the filter.
+The control affects neither $A$ nor $F$, and the optimal control depends on $A$ only through the
+filter. The optimal control is characterized by the FBSDE
+
+$$
+dX_t = \mu(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt + \sigma(t, X_t, \widehat{A}_t, Y_t, Z_t) \, d\widehat{W}_t ,
+$$
+
+$$
+-dY_t = f(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt - Z_t \, d\widehat{W}_t , \qquad Y_T = \Phi(X_T, \widehat{A}_T) ,
+$$
+
+where $X$ is a controlled state. We solve for $(Y, Z)$, which gives the optimal control as a
+function of $(t, X_t, \widehat{A}_t, Y_t, Z_t)$.
 
 ## Installation
 
@@ -45,8 +55,7 @@ Python 3.10 or later is required. For development:
 ```bash
 git clone https://github.com/bilalhusain126/deep-partial-info.git
 cd deep-partial-info
-pip install -e ".[notebooks,test]"
-python -m pytest tests
+pip install -e ".[notebooks]"
 ```
 
 ## Quick start
@@ -59,29 +68,34 @@ import torch
 from dim_fbsde.config import SolverConfig, TrainingConfig
 from dim_fbsde.nets.mlp import MLP
 from deep_partial_info import FilterRNN, FilterTrainer, FilteredSolver
-from deep_partial_info.execution import (OUParameters, OUSimulator, OUClosedForm, ExecutionFBSDE,
-                                         ClosedFormComparison)
+from deep_partial_info.execution import (OUParameters, OUSimulator, OUClosedForm,
+                                         ExecutionFBSDE, ClosedFormComparison)
 
 torch.manual_seed(0)
 d, N = 2, 100
-params = OUParameters(d=d)                     # the parameters of the paper
-closed_form = OUClosedForm(params, N)          # Kalman–Bucy filter and optimal rate
+params = OUParameters(d=d)                 # the parameters of the paper
+closed_form = OUClosedForm(params, N)      # Kalman–Bucy filter and optimal rate
 
 # 1. Learn the filter from simulated paths of (A, F)
 filter_net = FilterRNN(d, N)
-FilterTrainer(OUSimulator(params, N, seed=0), filter_net, batch=256).train(steps=2000, verbose=False)
+trainer = FilterTrainer(OUSimulator(params, N, seed=0), filter_net, batch=256)
+trainer.train(steps=2000, verbose=False)
 
 # 2. Solve the coupled FBSDE by deep Picard iteration with the learned filter
-solver_config = SolverConfig(T=params.T, N=N, num_paths=2000, picard_iterations=1, global_iterations=5)
-training_config = TrainingConfig(batch_size=1000, epochs=4, learning_rate=3e-4, verbose=False)
-solver = FilteredSolver(ExecutionFBSDE(params), solver_config, training_config, MLP(1 + 2 * d, d, [64, 64, 64]),
+solver_config = SolverConfig(T=params.T, N=N, num_paths=2000,
+                             picard_iterations=1, global_iterations=5)
+training_config = TrainingConfig(batch_size=1000, epochs=4, learning_rate=3e-4,
+                                 verbose=False)
+nn_Y = MLP(1 + 2 * d, d, [64, 64, 64])
+solver = FilteredSolver(ExecutionFBSDE(params), solver_config, training_config, nn_Y,
                         OUSimulator(params, N, seed=1), filter_net)
 solver.solve()
 
 # 3. Compare with the optimal rate on test paths
 paths = OUSimulator(params, N, seed=2).simulate_paths(5000)
 result = ClosedFormComparison(closed_form, filter_net, paths).evaluate(solver.nn_Y)
-print(f"control error {result['err_nu']:.4f}, relative value loss {result['value_gap']:.1e}")
+print(f"control error {result['err_nu']:.4f}, "
+      f"relative value loss {result['value_gap']:.1e}")
 ```
 
 ## Package

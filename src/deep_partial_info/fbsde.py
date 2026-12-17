@@ -45,9 +45,12 @@ class FilteredFBSDE(FBSDE):
     FBSDE with forward state (X, Â), in the interface of the dim-fbsde solvers.
 
     A subclass defines f and Φ and, with a controlled state X, μ and σ (see the module docstring).
-    `driver`, `terminal_condition`, `drift` and `diffusion` adapt f and Φ to the abstract FBSDE of
-    dim-fbsde on the packed state x = (X, Â).
-    `drift` and `diffusion` raise NotImplementedError, because `FilteredSolver` simulates the forward paths.
+    `driver`, `terminal_condition`, `drift` and `diffusion` implement the abstract FBSDE of dim-fbsde on
+    the packed state x = (X, Â). `driver` and `terminal_condition` evaluate f and Φ. `drift` and
+    `diffusion` are not used: the forward paths are not simulated from a drift and a diffusion of x,
+    because Â is computed by the filter along simulated observations and ΔŴ from the innovations.
+    `FilteredSolver` computes these paths and simulates X along them with `step`. The two methods
+    raise NotImplementedError.
     """
 
     def __init__(self, d: int, d_Y: int, X0=None, device: str = 'cpu'):
@@ -133,11 +136,11 @@ class FilteredFBSDE(FBSDE):
         return X_next
 
     def drift(self, t, x, y, z, **kwargs):
-        """Raise NotImplementedError, because `FilteredSolver` simulates the forward paths."""
+        """Raise NotImplementedError; the forward paths come from the filter and `step`."""
         raise NotImplementedError('the forward paths are simulated by FilteredSolver')
 
     def diffusion(self, t, x, y, z, **kwargs):
-        """Raise NotImplementedError, because `FilteredSolver` simulates the forward paths."""
+        """Raise NotImplementedError; the forward paths come from the filter and `step`."""
         raise NotImplementedError('the forward paths are simulated by FilteredSolver')
 
     def driver(self, t, x, y, z, **kwargs):

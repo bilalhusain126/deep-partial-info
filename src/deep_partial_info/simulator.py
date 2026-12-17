@@ -41,7 +41,16 @@ def innovation_increments(dF: np.ndarray, Ahat: np.ndarray, dt: float, eta: np.n
 
 
 class Sampler:
-    """Random draws and constant tensors of one dtype on one device, from one generator."""
+    """
+    Source of random draws and constant tensors for the `_simulate` method of a simulator.
+
+    `Simulator.simulate_paths` creates a sampler and passes it to `_simulate`. The sampler holds the
+    random number generator, seeded once per simulator so that a seed gives the same paths, the torch
+    device, and the dtype: float64 for the numpy paths and float32 for training. A simulator draws its
+    noise with `normal` (the Brownian increments) and `uniform` (the switches of the Markov chain
+    factor), and converts its parameters with `tensor`, so that it never handles the generator, the
+    device or the dtype itself.
+    """
 
     def __init__(self, dtype: torch.dtype, device: str, generator: torch.Generator):
         """

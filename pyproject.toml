@@ -23,7 +23,6 @@ dependencies = [
 
 [project.optional-dependencies]
 notebooks = ["jupyter"]
-test = ["pytest"]
 
 [project.urls]
 Homepage = "https://github.com/bilalhusain126/deep-partial-info"
