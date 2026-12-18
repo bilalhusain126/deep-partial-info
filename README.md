@@ -1,8 +1,10 @@
 # deep-partial-info
 
-Code of the paper **Learning to Filter and Control: A Deep FBSDE Approach to Partial Information**
-(Husain and Jaimungal, 2026): deep learning for stochastic control with a latent factor. The method
-has two stages, described in Section 2 of the paper:
+This repository contains the code of the paper **Learning to Filter and Control: A Deep FBSDE
+Approach to Partial Information** by Bilal Saleh Husain and Sebastian Jaimungal (2026).
+
+The paper proposes a deep learning method for stochastic control with a latent factor. The method has
+two stages, described in Section 2 of the paper:
 
 1. A recurrent neural network learns the filter from simulated paths.
 2. Deep Picard iteration solves the FBSDE that characterizes the optimal control, with the learned
@@ -30,7 +32,7 @@ d\widehat{W}_t = \eta_t^{-1} \big( dF_t - \widehat{A}_t \, dt \big) .
 $$
 
 The control affects neither $A$ nor $F$, and the optimal control depends on $A$ only through the
-filter. The optimal control is characterized by the FBSDE
+filter. It is characterized by the FBSDE
 
 $$
 dX_t = \mu(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt + \sigma(t, X_t, \widehat{A}_t, Y_t, Z_t) \, d\widehat{W}_t ,
@@ -59,8 +61,8 @@ pip install -e ".[notebooks]"
 
 ## Quick start
 
-The execution example with an Ornstein–Uhlenbeck factor and $d = 2$ assets, at a small budget. It
-runs in about two minutes on a laptop CPU.
+The following example solves the execution problem with an Ornstein–Uhlenbeck factor and $d = 2$
+assets, at a small budget. It runs in about two minutes on a laptop CPU.
 
 ```python
 import torch
