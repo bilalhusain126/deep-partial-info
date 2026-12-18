@@ -101,8 +101,8 @@ def plot_summary(t, A, Ahat_exact, Ahat_learned, control_exact, control_learned,
         fig, (ax_filter, ax_control, ax_wealth) = plt.subplots(1, 3, figsize=(6.5, 2.2), layout='constrained')
     fig.get_layout_engine().set(hspace=0.08, wspace=0.06)
     latent_line = dict(lw=0.7, alpha=latent_alpha)
-    band = dict(lw=3.0, alpha=0.45)
-    line = dict(lw=0.9)
+    band = dict(lw=2.2, alpha=0.45)
+    line = dict(lw=0.6)
     for path in range(min(A.shape[0], len(PATHS))):
         colour = PATHS[path]
         ax_filter.plot(t, A[path, :, asset], color=colour, **latent_line)
@@ -121,7 +121,7 @@ def plot_summary(t, A, Ahat_exact, Ahat_learned, control_exact, control_learned,
             if error is None:
                 continue
             at, mean, std = error
-            ax_error.errorbar(at, 100 * mean, yerr=100 * std, ms=3.5, capsize=2, lw=1.1, label=label, **style)
+            ax_error.errorbar(at, 100 * mean, yerr=100 * std, ms=2.5, capsize=1.5, lw=0.7, label=label, **style)
             dimensions |= set(at)
         dimensions = sorted(dimensions)
         ax_error.set_xscale('log'); ax_error.set_xticks(dimensions); ax_error.set_xticklabels(dimensions)
@@ -130,8 +130,8 @@ def plot_summary(t, A, Ahat_exact, Ahat_learned, control_exact, control_learned,
     difference = wealth_learned - wealth_exact
     bins = np.linspace(*np.quantile(difference, [0.002, 0.998]), 70)
     ax_wealth.hist(difference, bins, density=True, color=LEARNED, alpha=0.45)
-    ax_wealth.axvline(0.0, color='k', ls='--', lw=0.8)
-    ax_wealth.axvline(difference.mean(), color='k', lw=0.9)
+    ax_wealth.axvline(0.0, color='k', ls='--', lw=0.6)
+    ax_wealth.axvline(difference.mean(), color='k', lw=0.6)
     ax_wealth.set_xlabel(f'{wealth_label}, learned $-$ optimal'); ax_wealth.set_ylabel('density')
     handles = [plt.Line2D([], [], color='0.5', **latent_line), plt.Line2D([], [], color='0.5', **band),
                plt.Line2D([], [], color='0.2', **line)] + [plt.Line2D([], [], color=colour, **band) for colour in PATHS]
@@ -155,10 +155,10 @@ def _draw_iterations(ax, t, control_exact, control_by_iteration: dict, control_l
         list: The iterations drawn, in increasing order.
     """
     shown = sorted(control_by_iteration)
-    shades = plt.colormaps['Blues'](0.15 + 0.85 * np.linspace(0.0, 1.0, len(shown)) ** 0.7)
+    shades = plt.colormaps['Blues'](0.35 + 0.65 * np.linspace(0.0, 1.0, len(shown)) ** 0.7)
     ax.plot(t[:-1], control_exact[:, asset], color='0.75', lw=3.5, label='optimal', zorder=1)
     for iteration, colour in zip(shown, shades):
-        ax.plot(t[:-1], control_by_iteration[iteration][:, asset], color=colour, lw=0.6, label=str(iteration), zorder=2)
+        ax.plot(t[:-1], control_by_iteration[iteration][:, asset], color=colour, lw=0.4, label=str(iteration), zorder=2)
     ax.set_xlabel('$t$'); ax.set_ylabel(control_label)
     return shown
 
@@ -245,13 +245,13 @@ def plot_components(t, control_exact, control_learned, symbol: str):
             ax.set_visible(False)
             continue
         for path in range(min(control_learned.shape[0], len(PATHS))):
-            ax.plot(t[:-1], control_exact[path, :, asset], color=PATHS[path], lw=3.0, alpha=0.45)
-            ax.plot(t[:-1], control_learned[path, :, asset], color=darker(PATHS[path]), lw=0.9)
+            ax.plot(t[:-1], control_exact[path, :, asset], color=PATHS[path], lw=2.2, alpha=0.45)
+            ax.plot(t[:-1], control_learned[path, :, asset], color=darker(PATHS[path]), lw=0.6)
         ax.set_ylabel(f'${symbol}^{{{asset + 1}}}_t$', rotation=0, ha='right', va='center')
         if asset >= d - columns:
             ax.set_xlabel('$t$')
-    handles = [plt.Line2D([], [], color='0.5', lw=3.0, alpha=0.5), plt.Line2D([], [], color='0.2', lw=0.9)] + \
-              [plt.Line2D([], [], color=colour, lw=3.0, alpha=0.5) for colour in PATHS]
+    handles = [plt.Line2D([], [], color='0.5', lw=2.2, alpha=0.5), plt.Line2D([], [], color='0.2', lw=0.6)] + \
+              [plt.Line2D([], [], color=colour, lw=2.2, alpha=0.5) for colour in PATHS]
     fig.legend(handles, ['optimal', 'learned', 'path 1', 'path 2'], loc='outside upper center', ncol=4)
     return fig
 
@@ -283,11 +283,11 @@ def plot_error_sources(t, filter_rmse: dict, control_rmse: dict, iteration_error
     fig, (ax_filter, ax_control, ax_iteration) = plt.subplots(1, 3, figsize=(6.5, 2.2), layout='constrained')
     fig.get_layout_engine().set(wspace=0.04)
     for d, colour in zip(dimensions, shades):
-        ax_filter.plot(t[1:], filter_rmse[d], color=colour, lw=1.1, label=f'$d = {d}$')
-        ax_control.plot(t[:-1], control_rmse[d], color=colour, lw=1.1)
+        ax_filter.plot(t[1:], filter_rmse[d], color=colour, lw=0.7, label=f'$d = {d}$')
+        ax_control.plot(t[:-1], control_rmse[d], color=colour, lw=0.7)
         if d in iteration_error:
             iterations, errors = iteration_error[d]
-            ax_iteration.plot(iterations, 100 * np.asarray(errors), color=colour, lw=1.1)
+            ax_iteration.plot(iterations, 100 * np.asarray(errors), color=colour, lw=0.7)
     ax_filter.set_ylabel(r'RMSE of $\widehat{A}_t$'); ax_control.set_ylabel(f'RMSE of {control_label}')
     for ax in (ax_filter, ax_control):
         ax.set_xlabel('$t$')
