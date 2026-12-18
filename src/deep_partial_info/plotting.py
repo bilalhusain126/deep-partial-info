@@ -164,7 +164,7 @@ def _draw_iterations(ax, t, control_exact, control_by_iteration: dict, control_l
 
 
 def plot_iterations(t, control_exact, control_by_iteration: dict, control_label: str, iteration_label: str,
-                    asset: int = 0):
+                    asset: int = 0, figsize: tuple = (3.2, 2.4)):
     """
     Draw one component of the learned control along one path after each given iteration.
 
@@ -178,11 +178,12 @@ def plot_iterations(t, control_exact, control_by_iteration: dict, control_label:
         control_label (str): Axis label of the control.
         iteration_label (str): Title of the legend, the name of the iteration.
         asset (int): Component drawn. Default 0.
+        figsize (tuple): Width and height of the figure in inches. Default (3.2, 2.4).
 
     Returns:
-        matplotlib.figure.Figure: The figure, sized for half the text width.
+        matplotlib.figure.Figure: The figure.
     """
-    fig, ax = plt.subplots(figsize=(3.2, 2.4), layout='constrained')
+    fig, ax = plt.subplots(figsize=figsize, layout='constrained')
     shown = _draw_iterations(ax, t, control_exact, control_by_iteration, control_label, asset)
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles[1:] + handles[:1], labels[1:] + labels[:1], title=iteration_label, loc='outside upper center',
