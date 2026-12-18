@@ -1,4 +1,4 @@
-# Learning to Filter and Control: A Deep FBSDE Approach to Partial Information
+# Learning to Filter and Control
 
 Code of the paper by Husain and Jaimungal (2026): deep learning for stochastic control with a latent
 factor. The method has two stages, described in Section 2 of the paper:
