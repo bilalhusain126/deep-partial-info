@@ -1,7 +1,7 @@
 # deep-partial-info
 
 This repository contains the code of the paper **Learning to Filter and Control: A Deep FBSDE
-Approach to Partial Information** by Bilal Saleh Husain and Sebastian Jaimungal (2026).
+Approach to Partial Information** by Bilal Saleh Husain and Sebastian Jaimungal.
 
 The paper proposes a deep learning method for stochastic control with a latent factor. The method has
 two stages, described in Section 2 of the paper:
