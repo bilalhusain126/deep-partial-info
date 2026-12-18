@@ -13,7 +13,7 @@ two stages, described in Section 2 of the paper:
 The FBSDE solvers come from [dim-fbsde](https://github.com/bilalhusain126/dim-fbsde), the code of the
 deep Picard iteration in the thesis [Deep Learning for High-Dimensional Forward-Backward Stochastic
 Differential Equations](https://utoronto.scholaris.ca/items/15db450b-5204-4a59-8305-98f5e58e04da)
-(Husain, University of Toronto, 2025).
+(Husain, 2025).
 
 ## Setting
 
