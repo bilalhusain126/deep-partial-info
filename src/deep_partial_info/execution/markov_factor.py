@@ -9,7 +9,8 @@ filter. The function R is
     R(t) = h(t)⁻¹ ∫_t^T h(u) e^{−λ (u − t)} du,   h(t) = 2a Γ⁻¹ + (T − t) I.
 
 On the time grid, each chain is constant over a time step. Between grid points, the chain moves with
-its transition probabilities over Δt. The filter on the grid is exact for this model.
+its transition probabilities over Δt. The filter is computed by the Euler–Maruyama scheme for the
+logarithm of the unnormalized filter of Casgrain and Jaimungal (2019), Theorem 3.1.
 
 Shapes: B is the number of paths, n the number of simulated paths, N the number of time steps and d
 the number of assets.
@@ -19,7 +20,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from scipy.special import expit, logit
 
 from ..simulator import Simulator
 from .model import ClosedForm, Parameters
@@ -76,7 +76,7 @@ class MarkovSimulator(Simulator):
 
 
 class MarkovClosedForm(ClosedForm):
-    """The Wonham filter on the time grid and R in closed form."""
+    """The Wonham filter by the Euler–Maruyama scheme and R in closed form."""
 
     def __init__(self, params: MarkovParameters, N: int = 100):
         """
@@ -110,8 +110,12 @@ class MarkovClosedForm(ClosedForm):
         """
         Compute the Wonham filter Â = θ (2p − 1) along observed increments.
 
-        After the increment ΔF_k, the likelihood ratio of the two levels updates the probability of θ.
-        The transition probabilities then move this probability to t_{k+1}.
+        The filter is p = Λ⁺ / (Λ⁺ + Λ⁻), where the unnormalized filter of Casgrain and Jaimungal
+        (2019), Theorem 3.1, satisfies
+
+            dΛ^± / Λ^± = ± η⁻² θ dF + (λ/2) (Λ^∓ / Λ^± − 1) dt,   Λ^±_0 = 1/2,
+
+        for each asset. The Euler–Maruyama scheme is applied to log Λ⁺ and log Λ⁻.
 
         Args:
             dF (np.ndarray): [B, N, d] observed increments.
@@ -119,13 +123,15 @@ class MarkovClosedForm(ClosedForm):
         Returns:
             np.ndarray: [B, N+1, d] filter at t_0, ..., t_N.
         """
-        params, theta = self.params, self.params.theta
-        switch, stay = _transition_probabilities(params.lam, self.dt)
-        weights = 2.0 * theta / np.diag(params.eta) ** 2
-        p = np.empty((dF.shape[0], self.N + 1, params.d))
-        p[:, 0] = 0.5
-        log_odds = np.zeros((dF.shape[0], params.d))
+        theta, lam, dt = self.params.theta, self.params.lam, self.dt
+        eta2 = np.diag(self.params.eta) ** 2
+        log_up = np.full((dF.shape[0], self.params.d), np.log(0.5))      # log Λ⁺
+        log_down = log_up.copy()                                         # log Λ⁻
+        Ahat = np.zeros((dF.shape[0], self.N + 1, self.params.d))
         for k in range(self.N):
-            p[:, k + 1] = switch + (stay - switch) * expit(log_odds + dF[:, k] * weights)
-            log_odds = logit(p[:, k + 1])
-        return -theta + p * (2.0 * theta)
+            ratio = np.exp(log_down - log_up)                            # Λ⁻ / Λ⁺
+            log_up, log_down = (
+                log_up + (theta * dF[:, k] - 0.5 * theta**2 * dt) / eta2 + 0.5 * lam * (ratio - 1.0) * dt,
+                log_down + (-theta * dF[:, k] - 0.5 * theta**2 * dt) / eta2 + 0.5 * lam * (1.0 / ratio - 1.0) * dt)
+            Ahat[:, k + 1] = theta * np.tanh(0.5 * (log_up - log_down))  # θ (2p − 1)
+        return Ahat
