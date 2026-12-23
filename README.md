@@ -145,7 +145,3 @@ budgets. Each takes about 10 minutes on a laptop CPU.
   year    = {2026}
 }
 ```
-
-## License
-
-MIT. See `LICENSE`.
