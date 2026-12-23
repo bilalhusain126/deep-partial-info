@@ -10,7 +10,7 @@ two stages, described in Section 2 of the paper:
 
 1. A recurrent neural network learns the filter from simulated paths.
 2. Deep Picard iteration solves the FBSDE that characterizes the optimal control, with the learned
-   filter in place of the exact one.
+   filter.
 
 The FBSDE solvers come from [dim-fbsde](https://github.com/bilalhusain126/dim-fbsde), the code of the
 deep Picard iteration in the thesis [Deep Learning for High-Dimensional Forward-Backward Stochastic
