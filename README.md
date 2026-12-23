@@ -19,29 +19,29 @@ Differential Equations](https://utoronto.scholaris.ca/items/15db450b-5204-4a59-8
 
 ## Setting
 
-The latent factor $A_t \in \mathbb{R}^d$ is not observed. The agent observes $F_t \in \mathbb{R}^d$,
-with
+The agent observes $F_t \in \mathbb{R}^d$, with
 
 $$
-dF_t = A_t \, dt + \eta_t \, dW_t ,
+dF_t = A_t dt + \eta_t dW_t ,
 $$
 
-where $W$ is a Brownian motion and $\eta_t$ is invertible. The filter is
+where $W$ is a Brownian motion, $\eta_t$ is invertible, and $A_t \in \mathbb{R}^d$ is a latent factor
+that the agent does not observe. The filter is
 $\widehat{A}_t = \mathbb{E}[A_t \mid F_s, s \le t]$, and the innovation process is
 
 $$
-d\widehat{W}_t = \eta_t^{-1} \big( dF_t - \widehat{A}_t \, dt \big) .
+d\widehat{W}_t = \eta_t^{-1} \big( dF_t - \widehat{A}_t dt \big) .
 $$
 
 The control affects neither $A$ nor $F$, and the optimal control depends on $A$ only through the
 filter. It is characterized by the FBSDE
 
 $$
-dX_t = \mu(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt + \sigma(t, X_t, \widehat{A}_t, Y_t, Z_t) \, d\widehat{W}_t ,
+dX_t = \mu(t, X_t, \widehat{A}_t, Y_t, Z_t) dt + \sigma(t, X_t, \widehat{A}_t, Y_t, Z_t) d\widehat{W}_t ,
 $$
 
 $$
--dY_t = f(t, X_t, \widehat{A}_t, Y_t, Z_t) \, dt - Z_t \, d\widehat{W}_t , \qquad Y_T = \Phi(X_T, \widehat{A}_T) ,
+-dY_t = f(t, X_t, \widehat{A}_t, Y_t, Z_t) dt - Z_t d\widehat{W}_t , \qquad Y_T = \Phi(X_T, \widehat{A}_T) ,
 $$
 
 where $X$ is a controlled state. We solve for $(Y, Z)$, which gives the optimal control as a
