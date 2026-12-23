@@ -3,6 +3,8 @@
 This repository contains the code of the paper **Learning to Filter and Control: A Deep FBSDE
 Approach to Partial Information** by Bilal Saleh Husain and Sebastian Jaimungal.
 
+Paper: [arXiv:2612.32551](https://arxiv.org/abs/2612.32551)
+
 The paper proposes a deep learning method for stochastic control with a latent factor. The method has
 two stages, described in Section 2 of the paper:
 
@@ -139,7 +141,7 @@ budgets. Each takes about 10 minutes on a laptop CPU.
 @article{husain2026learning,
   author  = {Husain, Bilal Saleh and Jaimungal, Sebastian},
   title   = {Learning to Filter and Control: A Deep {FBSDE} Approach to Partial Information},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.32551},
   year    = {2026}
 }
 ```
